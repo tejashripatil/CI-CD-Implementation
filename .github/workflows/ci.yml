@@ -1,4 +1,42 @@
-  # STAGE 3: Package compiled binary into a Docker image
+name: SSC C Build and Test
+
+on:
+  workflow_dispatch: # Allow manual triggering of the workflow
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  # STAGE 1: Compile the application
+  build:
+    name: Stage 1 - Build Application
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository code
+        uses: actions/checkout@v7
+
+      - name: Compile C application
+        run: make all
+
+      # Save the compiled 'app' binary so the next stage can access it
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ssc-app-binary
+          path: app
+
+  # STAGE 2: Run unit tests (waits for Stage 1 to pass)
+  test:
+    name: Stage 2 - Run Unit Tests
+    needs: build    # <-- This creates the visual stage arrow in GitHub UI
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository code
+        uses: actions/checkout@v7
+
+      - name: Build and run unit tests
+        run: make test
+
+    # STAGE 3: Package compiled binary into a Docker image
   package:
     name: Stage 3 - Package Docker Image
     needs: test
