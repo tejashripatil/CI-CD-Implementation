@@ -1,0 +1,11 @@
+# 1. Start with a lightweight Ubuntu base image
+FROM ubuntu:24.04
+
+# 2. Create a working directory inside the container
+WORKDIR /app
+
+# 3. Copy your compiled 'app' binary from the runner into the image
+COPY app /app/app
+
+# 4. Define the command that runs when the container starts
+CMD ["./app"]
